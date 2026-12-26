@@ -118,7 +118,7 @@ env:
   # HOOK METHOD
   # ==========================================
 
-  HOOK_METHOD: "normal"
+  HOOK_METHOD: ""
 
   # ==========================================
   # KPM CONFIGURATION
