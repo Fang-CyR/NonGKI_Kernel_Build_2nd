@@ -1,5 +1,5 @@
 
-name: Build Redmi Note 9 Merlin (crDroid Android 16)
+name: Build Redmi Note 9 (Merlin)
 
 on:
   workflow_call:
