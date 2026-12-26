@@ -118,7 +118,7 @@ env:
   # HOOK METHOD
   # ==========================================
 
-  HOOK_METHOD: "syscall"
+  HOOK_METHOD: "normal"
 
   # ==========================================
   # KPM CONFIGURATION
