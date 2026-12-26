@@ -109,7 +109,7 @@ env:
   # OPTIONAL KERNEL FEATURES
   # ==========================================
 
-  REKERNEL_ENABLE: "false"
+  REKERNEL_ENABLE: "true"
   DROIDSPACES_ENABLE: "false"
   NOMOUNT_ENABLE: "false"
   FGETPRIORITY_ENABLE: "false"
