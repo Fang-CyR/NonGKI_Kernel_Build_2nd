@@ -52,7 +52,7 @@ env:
   KERNELSU_BRANCH: ""
 
   KERNELSU_AUTO_GET: "true"
-  KERNELSU_AUTO_FORK: "next"
+  KERNELSU_AUTO_FORK: "bakasu"
 
   # ==========================================
   # SUSFS
@@ -101,8 +101,8 @@ env:
   # PATCH CONFIGURATION
   # ==========================================
 
-  PATCHES_SOURCE: ""
-  PATCHES_BRANCH: ""
+  PATCHES_SOURCE: "Fang-CyR/NonGKI_Patcher"
+  PATCHES_BRANCH: "main"
 
   # ==========================================
   # OPTIONAL KERNEL FEATURES
@@ -118,7 +118,7 @@ env:
   # HOOK METHOD
   # ==========================================
 
-  HOOK_METHOD: "normal"
+  HOOK_METHOD: "syscall"
 
   # ==========================================
   # KPM CONFIGURATION
