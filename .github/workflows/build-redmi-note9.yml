@@ -48,11 +48,12 @@ env:
   # SUKISU-NOVA
   # ==========================================
 
-  KERNELSU_SOURCE: "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh"
-  KERNELSU_BRANCH: "builtin"
+  KERNELSU_SOURCE : "https://codeberg.org/ShirkNeko/SukiSU"
+  KERNELSU_BRANCH : "builtin"
+  NOVA_COMMIT : "c403ec28a071f4b10d543981ac9b5e862941828f"
 
-  KERNELSU_AUTO_GET: "false"
-  KERNELSU_AUTO_FORK: "bakasu"
+  KERNELSU_AUTO_GET : "false"
+  KERNELSU_AUTO_FORK : "sukisu"
 
   # ==========================================
   # SUSFS
@@ -95,7 +96,7 @@ env:
   # KERNELSU METHOD
   # ==========================================
 
-  KERNELSU_METHOD: "shell"
+  KERNELSU_METHOD: "manual"
 
   # ==========================================
   # PATCH CONFIGURATION
