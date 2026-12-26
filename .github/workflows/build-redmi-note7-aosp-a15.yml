@@ -48,11 +48,11 @@ env:
   # SUKISU-NOVA
   # ==========================================
 
-  KERNELSU_SOURCE: "https://github.com/SukiSU-Nova/SukiSU-Nova.git"
-  KERNELSU_BRANCH: "builtin"
+  KERNELSU_SOURCE: ""
+  KERNELSU_BRANCH: ""
 
-  KERNELSU_AUTO_GET: "false"
-  KERNELSU_AUTO_FORK: ""
+  KERNELSU_AUTO_GET: "true"
+  KERNELSU_AUTO_FORK: "next"
 
   # ==========================================
   # SUSFS
