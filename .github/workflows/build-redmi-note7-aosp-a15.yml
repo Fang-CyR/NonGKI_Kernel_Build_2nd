@@ -1,153 +1,318 @@
-name: Build Xiaomi Redmi Note 7 (AOSP Based A15)
+
+name: Build Redmi Note 9 Merlin (crDroid Android 16)
 
 on:
   workflow_call:
   workflow_dispatch:
 
 env:
-  # Device env
-  DEVICE_NAME : "redmi_note7"
-  DEVICE_CODENAME : "lavender"
+  # ==========================================
+  # DEVICE CONFIGURATION
+  # ==========================================
 
-  CUSTOM_CMDS : "CLANG_TRIPLE=aarch64-linux-gnu-"
-  EXTRA_CMDS : "LD=ld.lld LLVM=1 LLVM_IAS=1"
+  DEVICE_NAME: "Xiaomi Redmi Note 9"
+  DEVICE_CODENAME: "merlin"
 
-  KERNEL_SOURCE : "https://github.com/pix106/android_kernel_xiaomi_southwest-4.19.git"
-  KERNEL_BRANCH : "main-dynamic-3.18.0"
+  # ==========================================
+  # COMPILER CONFIGURATION
+  # ==========================================
 
-  CLANG_SOURCE : "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
-  CLANG_BRANCH : ""
+  CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
+  EXTRA_CMDS: "LD=ld.lld LLVM=1 LLVM_IAS=1"
 
-  GCC_GNU : false
-  GCC_64_SOURCE : "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9.git"
-  GCC_64_BRANCH : "android12L-release"
-  GCC_32_SOURCE : "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9.git"
-  GCC_32_BRANCH : "android12L-release"
+  KERNEL_SOURCE: "https://github.com/Fang-CyR/android_kernel_xiaomi_mt6768-s.git"
+  KERNEL_BRANCH: "shockwave"
+
+  CLANG_SOURCE: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
+  CLANG_BRANCH: ""
+
+  GCC_GNU: false
+
+  GCC_64_SOURCE: ""
+  GCC_64_BRANCH: ""
+
+  GCC_32_SOURCE: ""
+  GCC_32_BRANCH: ""
+
+  # ==========================================
+  # DEFCONFIG
+  # ==========================================
 
   DEFCONFIG_SOURCE: ""
-  DEFCONFIG_NAME : "lavender_defconfig"
+  DEFCONFIG_NAME: "vendor/merlin_defconfig"
+
   DEFCONFIG_ORIGIN_IMAGE: ""
   DEFCONFIG_FROM_BOOT: false
 
-  KERNELSU_SOURCE : ""
-  KERNELSU_BRANCH : ""
+  # ==========================================
+  # SUKISU-NOVA
+  # ==========================================
 
-  KERNELSU_AUTO_GET : "true" # if u want easy setting kernelsu, u can true.
-  KERNELSU_AUTO_FORK : "bakasu" # xxksu, rsuntk, next, bakasu and sukisu
+  KERNELSU_SOURCE: "https://github.com/SukiSU-Nova/SukiSU-Nova.git"
+  KERNELSU_BRANCH: "builtin"
 
-  SUSFS_ENABLE : true
-  SUSFS_FIXED : true
+  KERNELSU_AUTO_GET: "false"
+  KERNELSU_AUTO_FORK: ""
 
-  AK3_SOURCE : "https://github.com/osm0sis/AnyKernel3.git"
-  AK3_BRANCH : "master"
+  # ==========================================
+  # SUSFS
+  # ==========================================
 
-  BOOT_SOURCE : ""
+  # SUSFS is provided by the selected SukiSU-Nova
+  # integration branch. Avoid applying a second
+  # independent SUSFS patch without verification.
 
-  NEED_DTBO : false
-  NEED_SAFE_DTBO : false
+  SUSFS_ENABLE: false
+  SUSFS_FIXED: false
 
-  ROM_TEXT : "aosp_a15"
+  SUSFS_FOLDER_FIXED: ""
+  SUSFS_PATCH_FIXED: ""
 
-  # Other env
-  PYTHON_VERSION: "3" # Only 2(Ubuntu 22.04 and Ubuntu 20.04) or 3(Any OS Versions).
+  # ==========================================
+  # ANYKERNEL3
+  # ==========================================
 
-  PACK_METHOD: "AnyKernel3" # AnyKernel3 need SOURCE and BRANCH, MKBOOTIMG needn't it.
-  PACK_KMODULES: "false" # if u want pack kernel modules (.ko) into AnyKernel3.
+  AK3_SOURCE: "https://github.com/osm0sis/AnyKernel3.git"
+  AK3_BRANCH: "master"
 
-  KERNELSU_METHOD: "shell" # shell, manual and only.
+  BOOT_SOURCE: ""
 
-  PATCHES_SOURCE: "JackA1ltman/NonGKI_Kernel_Patches" # [your_name]/[your_patch] -> gooder123/NonGKI_Patcher
-  PATCHES_BRANCH: "mi_kernel" # [your_branch] -> main
+  NEED_DTBO: false
+  NEED_SAFE_DTBO: false
 
-  SUSFS_FOLDER_FIXED: "redmi_note_7_aosp_a15_419" # Fill in your patch prefix directory here. Leave it blank if there isn't one. -> your_folder
-  SUSFS_PATCH_FIXED: "susfs_fixed" # Fill in your patches here. If there are multiple patches, please separate them with a comma. Leave it blank if there isn't one. -> patch1,patch2
+  ROM_TEXT: "crDroid_Android16"
 
-  REKERNEL_ENABLE: "false" # if u need Re:Kernel.
-  DROIDSPACES_ENABLE: "false" # if u need Droidspaces or LXC/Docker.
-  NOMOUNT_ENABLE: "false" # if u need NoMount.
-  FGETPRIORITY_ENABLE: "false" #if u need hide getpriority.
-  VPNHIDE_ENABLE: "false" #if u need hide vpn status.
+  # ==========================================
+  # BUILD ENVIRONMENT
+  # ==========================================
 
-  HOOK_METHOD: "syscall" # Manual hook method ->  syscall.
+  PYTHON_VERSION: "3"
 
-  KPM_ENABLE: "false" # Anyone devices.
-  KPM_INLINE: "false" # Only use it for SukiSU-Ultra.
-  KPM_KPATCH_NEXT: "false" # If u want hook KPatch-Next in build step.
-  KPM_PATCH_SOURCE: "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU_patch/refs/heads/main/kpm/patch_linux" # If u want to use KPM Inline,so you need set patch exec file source -> raw.githubusercontent.com/Test/Test/patch .
+  PACK_METHOD: "AnyKernel3"
+  PACK_KMODULES: "false"
 
-  BASEBAND_GUARD_ENABLE: "false" #if u want prevent unauthorized writes to critical partitions/device nodes.
-  BASEBAND_GUARD_BOOT: "false" #if u want to protect boot partition.
+  # ==========================================
+  # KERNELSU METHOD
+  # ==========================================
 
-  GENERATE_DTB: "false" # if u kernel need DTB , but cannot auto generate it. (Only AnyKernel3).
-  GENERATE_CHIP: "qcom" # only supported for qcom and mediatek.
+  KERNELSU_METHOD: "shell"
 
-  BUILD_DEBUGGER: "false" # Output build errors.
-  SKIP_PATCH: "true" # Ignore errors found in Patch Debugger.
+  # ==========================================
+  # PATCH CONFIGURATION
+  # ==========================================
 
-  BUILD_OTHER_CONFIG: "false" # Merge config files.
+  PATCHES_SOURCE: ""
+  PATCHES_BRANCH: ""
+
+  # ==========================================
+  # OPTIONAL KERNEL FEATURES
+  # ==========================================
+
+  REKERNEL_ENABLE: "false"
+  DROIDSPACES_ENABLE: "false"
+  NOMOUNT_ENABLE: "false"
+  FGETPRIORITY_ENABLE: "false"
+  VPNHIDE_ENABLE: "false"
+
+  # ==========================================
+  # HOOK METHOD
+  # ==========================================
+
+  HOOK_METHOD: "syscall"
+
+  # ==========================================
+  # KPM CONFIGURATION
+  # ==========================================
+
+  KPM_ENABLE: "true"
+  KPM_INLINE: "false"
+  KPM_KPATCH_NEXT: "false"
+
+  # SukiSU-Nova builtin has its own CONFIG_KPM.
+  # Do not use SukiSU-Ultra patch_linux blindly.
+
+  KPM_PATCH_SOURCE: ""
+
+  # ==========================================
+  # BASEBAND GUARD
+  # ==========================================
+
+  BASEBAND_GUARD_ENABLE: "false"
+  BASEBAND_GUARD_BOOT: "false"
+
+  # ==========================================
+  # DTB CONFIGURATION
+  # ==========================================
+
+  GENERATE_DTB: "false"
+  GENERATE_CHIP: "mediatek"
+
+  # ==========================================
+  # DEBUG CONFIGURATION
+  # ==========================================
+
+  BUILD_DEBUGGER: "true"
+  SKIP_PATCH: "false"
+
+  # ==========================================
+  # CONFIG MERGING
+  # ==========================================
+
+  BUILD_OTHER_CONFIG: "false"
   MERGE_CONFIG_FILES: ""
 
-  FREE_MORE_SPACE: "false" # if u want get more space, enabled it.
-  PREFER_THINLTO: "true" # Prefer ThinLTO over Full LTO when supported (skips non-LTO/unsupported kernels).
+  # ==========================================
+  # BUILD OPTIMIZATION
+  # ==========================================
+
+  FREE_MORE_SPACE: "false"
+  PREFER_THINLTO: "true"
+
 
 jobs:
   build-kernel:
-    name: Xiaomi Redmi Note 7 (AOSP Based A15)
-    runs-on: ubuntu-24.04 # u can changed to ubuntu 22.04, and need container set ubuntu-24.04
-    # container: ubuntu:focal # if u need use arch linux -> archlinux/archlinux:latest or ubuntu 20.04 -> ubuntu:focal
+    name: Build Redmi Note 9 Merlin
+    runs-on: ubuntu-24.04
+
     env:
       CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
       CCACHE_NOHASHDIR: "true"
       CCACHE_HARDLINK: "true"
 
     steps:
-      - name: ⏰ Checkout repository
+
+      # ========================================
+      # CHECKOUT
+      # ========================================
+
+      - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: ⌛️ Compilation environment preparation
+      # ========================================
+      # BUILD ENVIRONMENT
+      # ========================================
+
+      - name: Compilation environment preparation
         uses: ./.github/workflows/build-env
 
-      - name: ⚙️ Get necessary tools
+      # ========================================
+      # DOWNLOAD SOURCE AND TOOLS
+      # ========================================
+
+      - name: Get necessary tools
         uses: ./.github/workflows/build-ready
 
-      - name: 🪝 Patch Kernel of SUSFS
+      # ========================================
+      # SUSFS
+      # ========================================
+
+      - name: Patch Kernel of SUSFS
         uses: ./.github/workflows/patch-susfs
 
-      - name: 🔗 Patch for no-kprobe
+      # ========================================
+      # NO KPROBE
+      # ========================================
+
+      - name: Patch for no-kprobe
         uses: ./.github/workflows/patch-no-kprobe
 
-      - name: 🪛 Extra Kernel Options
+      # ========================================
+      # EXTRA KERNEL CONFIGURATION
+      # ========================================
+
+      - name: Extra Kernel Options
         run: |
-          # Only ${{ env.DEVICE_NAME }} use it.
-          cd $GITHUB_WORKSPACE/device_kernel
+          set -e
 
-          # Lower KernelSU Next need it.
-          echo "CONFIG_KSU_KPROBES_HOOK=n" >> ./arch/arm64/configs/${{ env.DEFCONFIG_NAME }}
-          echo "CONFIG_KSU_LSM_SECURITY_HOOKS=y" >> ./arch/arm64/configs/${{ env.DEFCONFIG_NAME }}
+          cd "$GITHUB_WORKSPACE/device_kernel"
 
-      - name: 🧰 Patch Kernel of Re:Kernel
+          echo "======================================"
+          echo " MERLIN KERNEL CONFIGURATION"
+          echo "======================================"
+
+          echo "Kernel source:"
+          git remote -v
+
+          echo "Kernel branch:"
+          git branch --show-current
+
+          echo "Checking defconfig..."
+
+          find arch/arm64/configs \
+            -type f \
+            -iname '*merlin*' \
+            -print
+
+          echo "Checking SukiSU configuration..."
+
+          grep -R -n \
+            'config KSU\|config KPM\|config KSU_SUSFS' \
+            drivers/kernelsu \
+            2>/dev/null || true
+
+          echo "======================================"
+          echo " CONFIGURATION CHECK COMPLETE"
+          echo "======================================"
+
+      # ========================================
+      # REKERNEL
+      # ========================================
+
+      - name: Patch Kernel of Re:Kernel
         uses: ./.github/workflows/patch-rekernel
 
-      - name: 💿 Patch Kernel of Droidspaces
+      # ========================================
+      # DROIDSPACES
+      # ========================================
+
+      - name: Patch Kernel of Droidspaces
         uses: ./.github/workflows/patch-droidspaces
 
-      - name: 🔒 Patch Kernel of Baseband Guard
+      # ========================================
+      # BASEBAND GUARD
+      # ========================================
+
+      - name: Patch Kernel of Baseband Guard
         uses: ./.github/workflows/patch-baseband-guard
 
-      - name: 🛡️ Patch Kernel of NoMount
+      # ========================================
+      # NOMOUNT
+      # ========================================
+
+      - name: Patch Kernel of NoMount
         uses: ./.github/workflows/patch-nomount
 
-      - name: ⛔ Patch Kernel of fgetpriority
+      # ========================================
+      # FGETPRIORITY
+      # ========================================
+
+      - name: Patch Kernel of fgetpriority
         uses: ./.github/workflows/patch-fgetpriority
 
-      - name: 🛜 Patch Kernel of VPNHide
+      # ========================================
+      # VPNHIDE
+      # ========================================
+
+      - name: Patch Kernel of VPNHide
         uses: ./.github/workflows/patch-vpnhide
 
-      - name: 🚀 Build Process
+      # ========================================
+      # BUILD KERNEL
+      # ========================================
+
+      - name: Build Process
         uses: ./.github/workflows/build-process
 
-      - name: 🔩 Pack Process
+      # ========================================
+      # PACK KERNEL
+      # ========================================
+
+      - name: Pack Process
         uses: ./.github/workflows/pack-process
 
-      - name: ✏️ Upload Artifacts
+      # ========================================
+      # UPLOAD ARTIFACTS
+      # ========================================
+
+      - name: Upload Artifacts
         uses: ./.github/workflows/upload-files
