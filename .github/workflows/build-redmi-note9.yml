@@ -118,13 +118,13 @@ env:
   # HOOK METHOD
   # ==========================================
 
-  HOOK_METHOD: ""
+  HOOK_METHOD: "syscall"
 
   # ==========================================
   # KPM CONFIGURATION
   # ==========================================
 
-  KPM_ENABLE: "true"
+  KPM_ENABLE: "false"
   KPM_INLINE: "false"
   KPM_KPATCH_NEXT: "false"
 
