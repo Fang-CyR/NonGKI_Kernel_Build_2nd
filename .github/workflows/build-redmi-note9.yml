@@ -52,7 +52,7 @@ env:
   KERNELSU_BRANCH: ""
 
   KERNELSU_AUTO_GET: "true"
-  KERNELSU_AUTO_FORK: "bakasu"
+  KERNELSU_AUTO_FORK: "next"
 
   # ==========================================
   # SUSFS
@@ -118,7 +118,7 @@ env:
   # HOOK METHOD
   # ==========================================
 
-  HOOK_METHOD: "syscall"
+  HOOK_METHOD: "normal"
 
   # ==========================================
   # KPM CONFIGURATION
