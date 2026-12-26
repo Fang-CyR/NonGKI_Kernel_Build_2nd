@@ -48,11 +48,11 @@ env:
   # SUKISU-NOVA
   # ==========================================
 
-  KERNELSU_SOURCE: ""
-  KERNELSU_BRANCH: ""
+  KERNELSU_SOURCE: "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh"
+  KERNELSU_BRANCH: "builtin"
 
-  KERNELSU_AUTO_GET: "true"
-  KERNELSU_AUTO_FORK: "next"
+  KERNELSU_AUTO_GET: "false"
+  KERNELSU_AUTO_FORK: "bakasu"
 
   # ==========================================
   # SUSFS
@@ -151,7 +151,7 @@ env:
   # DEBUG CONFIGURATION
   # ==========================================
 
-  BUILD_DEBUGGER: "true"
+  BUILD_DEBUGGER: "false"
   SKIP_PATCH: "false"
 
   # ==========================================
