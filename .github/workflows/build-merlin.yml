@@ -1,0 +1,318 @@
+
+name: Build Redmi Note 9 Merlin (crDroid Android 16)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  # ==========================================
+  # DEVICE CONFIGURATION
+  # ==========================================
+
+  DEVICE_NAME: "Xiaomi Redmi Note 9"
+  DEVICE_CODENAME: "merlin"
+
+  # ==========================================
+  # COMPILER CONFIGURATION
+  # ==========================================
+
+  CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
+  EXTRA_CMDS: "LD=ld.lld LLVM=1 LLVM_IAS=1"
+
+  KERNEL_SOURCE: "https://github.com/Fang-CyR/android_kernel_xiaomi_mt6768-s.git"
+  KERNEL_BRANCH: "shockwave"
+
+  CLANG_SOURCE: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
+  CLANG_BRANCH: ""
+
+  GCC_GNU: false
+
+  GCC_64_SOURCE: ""
+  GCC_64_BRANCH: ""
+
+  GCC_32_SOURCE: ""
+  GCC_32_BRANCH: ""
+
+  # ==========================================
+  # DEFCONFIG
+  # ==========================================
+
+  DEFCONFIG_SOURCE: ""
+  DEFCONFIG_NAME: "vendor/merlin_defconfig"
+
+  DEFCONFIG_ORIGIN_IMAGE: ""
+  DEFCONFIG_FROM_BOOT: false
+
+  # ==========================================
+  # SUKISU-NOVA
+  # ==========================================
+
+  KERNELSU_SOURCE: "https://github.com/SukiSU-Nova/SukiSU-Nova.git"
+  KERNELSU_BRANCH: "builtin"
+
+  KERNELSU_AUTO_GET: "false"
+  KERNELSU_AUTO_FORK: ""
+
+  # ==========================================
+  # SUSFS
+  # ==========================================
+
+  # SUSFS is provided by the selected SukiSU-Nova
+  # integration branch. Avoid applying a second
+  # independent SUSFS patch without verification.
+
+  SUSFS_ENABLE: false
+  SUSFS_FIXED: false
+
+  SUSFS_FOLDER_FIXED: ""
+  SUSFS_PATCH_FIXED: ""
+
+  # ==========================================
+  # ANYKERNEL3
+  # ==========================================
+
+  AK3_SOURCE: "https://github.com/osm0sis/AnyKernel3.git"
+  AK3_BRANCH: "master"
+
+  BOOT_SOURCE: ""
+
+  NEED_DTBO: false
+  NEED_SAFE_DTBO: false
+
+  ROM_TEXT: "crDroid_Android16"
+
+  # ==========================================
+  # BUILD ENVIRONMENT
+  # ==========================================
+
+  PYTHON_VERSION: "3"
+
+  PACK_METHOD: "AnyKernel3"
+  PACK_KMODULES: "false"
+
+  # ==========================================
+  # KERNELSU METHOD
+  # ==========================================
+
+  KERNELSU_METHOD: "shell"
+
+  # ==========================================
+  # PATCH CONFIGURATION
+  # ==========================================
+
+  PATCHES_SOURCE: ""
+  PATCHES_BRANCH: ""
+
+  # ==========================================
+  # OPTIONAL KERNEL FEATURES
+  # ==========================================
+
+  REKERNEL_ENABLE: "false"
+  DROIDSPACES_ENABLE: "false"
+  NOMOUNT_ENABLE: "false"
+  FGETPRIORITY_ENABLE: "false"
+  VPNHIDE_ENABLE: "false"
+
+  # ==========================================
+  # HOOK METHOD
+  # ==========================================
+
+  HOOK_METHOD: "syscall"
+
+  # ==========================================
+  # KPM CONFIGURATION
+  # ==========================================
+
+  KPM_ENABLE: "true"
+  KPM_INLINE: "false"
+  KPM_KPATCH_NEXT: "false"
+
+  # SukiSU-Nova builtin has its own CONFIG_KPM.
+  # Do not use SukiSU-Ultra patch_linux blindly.
+
+  KPM_PATCH_SOURCE: ""
+
+  # ==========================================
+  # BASEBAND GUARD
+  # ==========================================
+
+  BASEBAND_GUARD_ENABLE: "false"
+  BASEBAND_GUARD_BOOT: "false"
+
+  # ==========================================
+  # DTB CONFIGURATION
+  # ==========================================
+
+  GENERATE_DTB: "false"
+  GENERATE_CHIP: "mediatek"
+
+  # ==========================================
+  # DEBUG CONFIGURATION
+  # ==========================================
+
+  BUILD_DEBUGGER: "true"
+  SKIP_PATCH: "false"
+
+  # ==========================================
+  # CONFIG MERGING
+  # ==========================================
+
+  BUILD_OTHER_CONFIG: "false"
+  MERGE_CONFIG_FILES: ""
+
+  # ==========================================
+  # BUILD OPTIMIZATION
+  # ==========================================
+
+  FREE_MORE_SPACE: "false"
+  PREFER_THINLTO: "true"
+
+
+jobs:
+  build-kernel:
+    name: Build Redmi Note 9 Merlin
+    runs-on: ubuntu-24.04
+
+    env:
+      CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
+      CCACHE_NOHASHDIR: "true"
+      CCACHE_HARDLINK: "true"
+
+    steps:
+
+      # ========================================
+      # CHECKOUT
+      # ========================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # ========================================
+      # BUILD ENVIRONMENT
+      # ========================================
+
+      - name: Compilation environment preparation
+        uses: ./.github/workflows/build-env
+
+      # ========================================
+      # DOWNLOAD SOURCE AND TOOLS
+      # ========================================
+
+      - name: Get necessary tools
+        uses: ./.github/workflows/build-ready
+
+      # ========================================
+      # SUSFS
+      # ========================================
+
+      - name: Patch Kernel of SUSFS
+        uses: ./.github/workflows/patch-susfs
+
+      # ========================================
+      # NO KPROBE
+      # ========================================
+
+      - name: Patch for no-kprobe
+        uses: ./.github/workflows/patch-no-kprobe
+
+      # ========================================
+      # EXTRA KERNEL CONFIGURATION
+      # ========================================
+
+      - name: Extra Kernel Options
+        run: |
+          set -e
+
+          cd "$GITHUB_WORKSPACE/device_kernel"
+
+          echo "======================================"
+          echo " MERLIN KERNEL CONFIGURATION"
+          echo "======================================"
+
+          echo "Kernel source:"
+          git remote -v
+
+          echo "Kernel branch:"
+          git branch --show-current
+
+          echo "Checking defconfig..."
+
+          find arch/arm64/configs \
+            -type f \
+            -iname '*merlin*' \
+            -print
+
+          echo "Checking SukiSU configuration..."
+
+          grep -R -n \
+            'config KSU\|config KPM\|config KSU_SUSFS' \
+            drivers/kernelsu \
+            2>/dev/null || true
+
+          echo "======================================"
+          echo " CONFIGURATION CHECK COMPLETE"
+          echo "======================================"
+
+      # ========================================
+      # REKERNEL
+      # ========================================
+
+      - name: Patch Kernel of Re:Kernel
+        uses: ./.github/workflows/patch-rekernel
+
+      # ========================================
+      # DROIDSPACES
+      # ========================================
+
+      - name: Patch Kernel of Droidspaces
+        uses: ./.github/workflows/patch-droidspaces
+
+      # ========================================
+      # BASEBAND GUARD
+      # ========================================
+
+      - name: Patch Kernel of Baseband Guard
+        uses: ./.github/workflows/patch-baseband-guard
+
+      # ========================================
+      # NOMOUNT
+      # ========================================
+
+      - name: Patch Kernel of NoMount
+        uses: ./.github/workflows/patch-nomount
+
+      # ========================================
+      # FGETPRIORITY
+      # ========================================
+
+      - name: Patch Kernel of fgetpriority
+        uses: ./.github/workflows/patch-fgetpriority
+
+      # ========================================
+      # VPNHIDE
+      # ========================================
+
+      - name: Patch Kernel of VPNHide
+        uses: ./.github/workflows/patch-vpnhide
+
+      # ========================================
+      # BUILD KERNEL
+      # ========================================
+
+      - name: Build Process
+        uses: ./.github/workflows/build-process
+
+      # ========================================
+      # PACK KERNEL
+      # ========================================
+
+      - name: Pack Process
+        uses: ./.github/workflows/pack-process
+
+      # ========================================
+      # UPLOAD ARTIFACTS
+      # ========================================
+
+      - name: Upload Artifacts
+        uses: ./.github/workflows/upload-files
