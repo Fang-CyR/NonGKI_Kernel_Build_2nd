@@ -20,8 +20,8 @@ env:
   CUSTOM_CMDS: "CLANG_TRIPLE=aarch64-linux-gnu-"
   EXTRA_CMDS: "LD=ld.lld LLVM=1 LLVM_IAS=1"
 
-  KERNEL_SOURCE: "https://github.com/Fang-CyR/android_kernel_xiaomi_mt6768-s.git"
-  KERNEL_BRANCH: "shockwave"
+  KERNEL_SOURCE: "https://github.com/mt6768-dev/android_kernel_xiaomi_mt6768.git"
+  KERNEL_BRANCH: "lineage-23.2-old"
 
   CLANG_SOURCE: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
   CLANG_BRANCH: ""
@@ -52,7 +52,7 @@ env:
   KERNELSU_BRANCH : ""
   
   KERNELSU_AUTO_GET : "true"
-  KERNELSU_AUTO_FORK : "next"
+  KERNELSU_AUTO_FORK : "bakasu"
 
   # ==========================================
   # SUSFS
