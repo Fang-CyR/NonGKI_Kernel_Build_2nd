@@ -62,7 +62,7 @@ env:
   # integration branch. Avoid applying a second
   # independent SUSFS patch without verification.
 
-  SUSFS_ENABLE: true
+  SUSFS_ENABLE: false
   SUSFS_FIXED: false
 
   SUSFS_FOLDER_FIXED: ""
