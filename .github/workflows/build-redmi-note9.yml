@@ -62,7 +62,7 @@ env:
   # integration branch. Avoid applying a second
   # independent SUSFS patch without verification.
 
-  SUSFS_ENABLE: true
+  SUSFS_ENABLE: false
   SUSFS_FIXED: false
 
   SUSFS_FOLDER_FIXED: ""
@@ -110,7 +110,7 @@ env:
 
   REKERNEL_ENABLE: "false"
   DROIDSPACES_ENABLE: "false"
-  NOMOUNT_ENABLE: "false"
+  NOMOUNT_ENABLE: "true"
   FGETPRIORITY_ENABLE: "false"
   VPNHIDE_ENABLE: "false"
 
