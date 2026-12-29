@@ -23,7 +23,7 @@ env:
   KERNEL_SOURCE: "https://github.com/mt6768-dev/android_kernel_xiaomi_mt6768.git"
   KERNEL_BRANCH: "lineage-23.2-old"
 
-  CLANG_SOURCE: "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
+  CLANG_SOURCE: "https://github.com/greenforce-project/greenforce_clang/releases/download/20261107/gf-clang-24.0.0-20261107.tar.gz"
   CLANG_BRANCH: ""
 
   GCC_GNU: false
